@@ -1,6 +1,51 @@
-## Nginx
+## Config app variables
 
- Change the current configuration on `nginx-conf/nginx.conf`to
+First, run this command on the terminal inside the project directory to create a `.env` file.
+```
+touch .env
+```
+Then add this inside the `.env` file
+```
+SECRET_KEY="a12b9af2eb5a96ch8rl1e1c6771e525b30fa2c8"
+SQLALCHEMY_DATABASE_URI="postgresql://myuser:mypassword@postrgres:5432/my_app"
+
+MAIL_SERVER="smtp.gmail.com"
+MAIL_PORT=465
+MAIL_USERNAME="example@gmail.com"
+MAIL_PASSWORD="********"
+MAIL_USE_TLS=False
+MAIL_USE_SSL=True
+```
+## Config Database variables
+
+Run this command on the terminal inside the project directory to create a `.env_db` file.
+```
+touch .env
+```
+Then add this inside the `.env_db` file
+```
+POSTGRES_USER="myuser"
+POSTGRES_PASSWORD="mypassword"
+POSTGRES_DB="my_app"
+```
+
+## Setting up Nginx
+
+First, launch the app with this command
+```
+docker-compose up -d
+```
+and then run
+```
+docker-compose -f local-docker-compose.yml stop
+docker-compose -f local-docker-compose.yml down
+```
+This will stop the app and create a new folder named `./nginx-conf/production`. Then add anginx.conf file inside this folder by running the following commands
+```
+cd nginx-conf/production
+touch nginx.conf
+```
+Add this inside the nginx.conf file, replacing `domain.extension` with your domain
 
 ```
 server {
@@ -19,8 +64,8 @@ server {
 	listen 443 ssl;
 	server_name domian.extension www.domain.extension;
 
-	ssl_certificate /etc/letsencrypt/live/localhost/fullchain.pem;
-	ssl_certificate_key /etc/letsencrypt/live/localhost/privkey.pem;
+	ssl_certificate /etc/letsencrypt/live/domain.extension/fullchain.pem;
+	ssl_certificate_key /etc/letsencrypt/live/domain.extension/privkey.pem;
 
 	include /etc/letsencrypt/options-ssl-nginx.conf;
 	ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
@@ -37,32 +82,20 @@ server {
 	}
 }
 ```
+## init-letsencrypt.sh
 
-## docker-compose
-Uncomment line 24 to enable production server for the flask app, and comment on the line 22
+First, add domains and email addresses to `init-letsencrypt.sh`. Then, run the script
 ```
-    command:
-      # Development (comment production line and uncomment development line)
-      # "python3 run.py"
-      # Production (comment development line and uncomment production line)
-      "gunicorn --bind 0.0.0.0:5000 wsgi:app"
-``` 
-
-Uncomment lines 44-50 to enable **certbot** service:
-
+chmod +x init-letsencrypt.sh
+./init-letsencrypt.sh
 ```
-  ...
-    logging:
-      driver: json-file
-  certbot:
-    image: certbot/certbot
-    volumes:
-      - ./data/certbot/conf:/etc/letsencrypt
-      - ./data/certbot/www:/var/www/certbot
-    entrypoint:
-      - "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done;'"
-  redis:
-  ...
+Now, run the server
+```
+docker-compose up
 ```
 
-##
+
+
+
+
+
