@@ -2,7 +2,7 @@
 
 First, run this command on the terminal inside the project directory to create a `.env` file.
 ```
-touch .env
+nano .env
 ```
 Then add this inside the `.env` file
 ```
@@ -20,7 +20,7 @@ MAIL_USE_SSL=True
 
 Run this command on the terminal inside the project directory to create a `.env_db` file.
 ```
-touch .env
+nano .env
 ```
 Then add this inside the `.env_db` file
 ```
@@ -38,14 +38,16 @@ docker-compose up -d
 and then run
 ```
 docker-compose -f local-docker-compose.yml stop
+```
+```
 docker-compose -f local-docker-compose.yml down
 ```
 This will stop the app and create a new folder named `./nginx-conf/production`. Then add anginx.conf file inside this folder by running the following commands
 ```
 cd nginx-conf/production
-touch nginx.conf
+nano nginx.conf
 ```
-Add this inside the nginx.conf file, replacing `domain.extension` with your domain
+Add this inside the nginx.conf file, replacing `domain.extension` with your domain (e.g. mystite.com )
 
 ```
 server {
@@ -84,14 +86,25 @@ server {
 ```
 ## init-letsencrypt.sh
 
-First, add domains and email addresses to `init-letsencrypt.sh`. Then, run the script
+First, add domain and email address to `init-letsencrypt.sh` (in lines 8 to 12)
+```
+domains=(domain.extension www.domain.extension)
+rsa_key_size=4096
+data_path="./data/certbot"
+email="example@gmail.com" # Adding a valid address is strongly recommended
+staging=0 # Set to 1 if you're testing your setup to avoid hitting request limits
+```
+
+Then, run the script
 ```
 chmod +x init-letsencrypt.sh
+```
+```
 ./init-letsencrypt.sh
 ```
 Now, run the server
 ```
-docker-compose up
+docker-compose up -d
 ```
 
 
